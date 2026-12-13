@@ -316,6 +316,14 @@ class SummaryTests(unittest.TestCase):
             result = json.loads(out.getvalue())
             self.assertEqual((result["samples"], result["skipped_lines"]), (2, 1))
 
+    def test_out_of_range_taken_falls_back_to_unix_timestamp_in_text(self):
+        for t in (1e20, -1e12):
+            with self.subTest(taken=t):
+                text = to_text(summarize([snap(t, used=GiB)]))
+                self.assertIn(f"{t:.3f} unix", text)
+                self.assertIn("VRAM used peaked at", text)
+                self.assertNotIn(f"{t:.3f} unix ({t:.3f} unix)", text)
+
 
 if __name__ == "__main__":
     unittest.main()
